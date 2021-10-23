@@ -35,6 +35,10 @@
 #include "Anticheat/Anticheat.hpp"
 #include "Config/Config.h"
 
+#ifdef BUILD_ELUNA
+#include "LuaEngine/LuaEngine.h"
+#endif
+
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -261,7 +265,12 @@ bool WorldSocket::ProcessIncomingData()
                             self->Close();
                             return;
                         }
-
+#ifdef BUILD_ELUNA
+                        if (!sWorld.GetEluna()->OnPacketReceive(self->m_session, *pct))
+                        {
+                            return;
+                        }
+#endif
                         if (!self->HandleAuthSession(*pct))
                         {
                             self->Close();
