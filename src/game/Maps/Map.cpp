@@ -92,6 +92,11 @@ Map::~Map()
         transport->ResetMap();
         delete transport;
     }
+
+#ifdef BUILD_ELUNA
+    if (GetEluna())
+        sElunaMgr->Destroy(m_elunaInfo);
+#endif
 }
 
 uint32 Map::GetCurrentMSTime() const
@@ -219,8 +224,8 @@ Map::Map(uint32 id, time_t expiry, uint32 InstanceId)
 #ifdef BUILD_ELUNA
     if (sElunaConfig->IsElunaEnabled() && sElunaConfig->ShouldMapLoadEluna(id))
         {
-            _elunaInfo = {ElunaInfoKey::MakeKey(GetId(), GetInstanceId())};
-            sElunaMgr->Create(this, _elunaInfo);
+            m_elunaInfo = {ElunaInfoKey::MakeKey(GetId(), GetInstanceId())};
+            sElunaMgr->Create(this, m_elunaInfo);
         }
 #endif
 }
